@@ -1,7 +1,4 @@
 {
-  "name": "小猴子画布",
-  "version": 1,
-  "description": "小猴子主题的涂鸦画板应用：中央大画布，支持调色板、笔刷、橡皮擦、清空与一键画猴子",
   "data": [
     {
       "id": "page-index",
@@ -9,14 +6,21 @@
       "type": "page",
       "version": 1,
       "createdAt": 1797873478321,
-      "devMetadata": {
-        "htmlSrc": "pages/index.html",
-        "interactions": []
-      },
       "canvasData": {
         "x": 0,
         "y": 0,
-        "group": 0
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 913,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-d3b190b1",
+          "measuredAt": 1797873800245
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/index.html",
+        "interactions": []
       }
     }
   ],
