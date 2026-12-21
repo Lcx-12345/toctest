@@ -1,0 +1,44 @@
+/* ============================================================
+   小猴子画布 — 设计风格定义
+   风格：香蕉黄 + 丛林绿，童趣活泼
+   主色（唯一品牌主色）：丛林绿 --monkey-primary
+   辅助氛围色（用户明确指定）：香蕉黄 --monkey-banana
+   ============================================================ */
+
+:root {
+  /* 语义别名（画布渲染内核所需） */
+  --monkey-background: #FDF3D8;            /* 香蕉奶油黄页面底色 */
+  --monkey-foreground: #2C3320;            /* 深墨绿近黑主文字 */
+  --monkey-card: #FFFDF6;                  /* 卡片面 */
+  --monkey-card-foreground: #2C3320;
+  --monkey-popover: #FFFFFF;
+  --monkey-popover-foreground: #2C3320;
+  --monkey-primary: #3E7C4F;               /* 丛林绿主色 */
+  --monkey-primary-foreground: #FFFDF6;
+  --monkey-muted: #F3E9C0;                 /* 浅香蕉黄次要面 */
+  --monkey-muted-foreground: #6C7355;
+  --monkey-border: #E6DBA8;
+  --monkey-input: #FFFFFF;
+  --monkey-ring: #3E7C4F;
+
+  /* 圆角（活泼风格，用户明确要求童趣圆润） */
+  --monkey-radius-sm: 6px;
+  --monkey-radius-md: 10px;
+  --monkey-radius-lg: 16px;
+
+  /* 香蕉黄氛围色（用户指定的第二色调，仅用于背景氛围/装饰/高亮笔刷提示） */
+  --monkey-banana: #FFC93C;
+  --monkey-banana-ink: #4A3B00;
+  --monkey-banana-soft: #FFE79A;
+
+  /* 主色阶（同色相明度步进） */
+  --monkey-primary-soft: #DCEBE0;
+  --monkey-primary-strong: #2E6340;
+
+  /* 阴影（克制，浮层用） */
+  --monkey-shadow-1: 0 1px 2px rgba(44, 51, 32, 0.04);
+  --monkey-shadow-2: 0 8px 24px -8px rgba(44, 51, 32, 0.16);
+
+  /* 字体 */
+  --monkey-font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}

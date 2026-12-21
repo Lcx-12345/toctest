@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小猴子画布</title>
+    <style id="theme-vars">
+/* ============================================================
+   小猴子画布 — 设计风格定义
+   风格：香蕉黄 + 丛林绿，童趣活泼
+   主色（唯一品牌主色）：丛林绿 --monkey-primary
+   辅助氛围色（用户明确指定）：香蕉黄 --monkey-banana
+   ============================================================ */
+
+:root {
+  /* 语义别名（画布渲染内核所需） */
+  --monkey-background: #FDF3D8;            /* 香蕉奶油黄页面底色 */
+  --monkey-foreground: #2C3320;            /* 深墨绿近黑主文字 */
+  --monkey-card: #FFFDF6;                  /* 卡片面 */
+  --monkey-card-foreground: #2C3320;
+  --monkey-popover: #FFFFFF;
+  --monkey-popover-foreground: #2C3320;
+  --monkey-primary: #3E7C4F;               /* 丛林绿主色 */
+  --monkey-primary-foreground: #FFFDF6;
+  --monkey-muted: #F3E9C0;                 /* 浅香蕉黄次要面 */
+  --monkey-muted-foreground: #6C7355;
+  --monkey-border: #E6DBA8;
+  --monkey-input: #FFFFFF;
+  --monkey-ring: #3E7C4F;
+
+  /* 圆角（活泼风格，用户明确要求童趣圆润） */
+  --monkey-radius-sm: 6px;
+  --monkey-radius-md: 10px;
+  --monkey-radius-lg: 16px;
+
+  /* 香蕉黄氛围色（用户指定的第二色调，仅用于背景氛围/装饰/高亮笔刷提示） */
+  --monkey-banana: #FFC93C;
+  --monkey-banana-ink: #4A3B00;
+  --monkey-banana-soft: #FFE79A;
+
+  /* 主色阶（同色相明度步进） */
+  --monkey-primary-soft: #DCEBE0;
+  --monkey-primary-strong: #2E6340;
+
+  /* 阴影（克制，浮层用） */
+  --monkey-shadow-1: 0 1px 2px rgba(44, 51, 32, 0.04);
+  --monkey-shadow-2: 0 8px 24px -8px rgba(44, 51, 32, 0.16);
+
+  /* 字体 */
+  --monkey-font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--monkey-background);
+    --color-foreground: var(--monkey-foreground);
+    --color-card: var(--monkey-card);
+    --color-card-foreground: var(--monkey-card-foreground);
+    --color-popover: var(--monkey-popover);
+    --color-popover-foreground: var(--monkey-popover-foreground);
+    --color-primary: var(--monkey-primary);
+    --color-primary-foreground: var(--monkey-primary-foreground);
+    --color-muted: var(--monkey-muted);
+    --color-muted-foreground: var(--monkey-muted-foreground);
+    --color-border: var(--monkey-border);
+    --color-input: var(--monkey-input);
+    --color-ring: var(--monkey-ring);
+    --radius-sm: var(--monkey-radius-sm);
+    --radius-md: var(--monkey-radius-md);
+    --radius-lg: var(--monkey-radius-lg);
+  }
+  @layer base {
+    body { background: var(--monkey-background); color: var(--monkey-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--monkey-background); }
+      .text-background { color: var(--monkey-background); }
+      .border-background { border-color: var(--monkey-background); }
+      .ring-background { --tw-ring-color: var(--monkey-background); }
+      .bg-foreground { background-color: var(--monkey-foreground); }
+      .text-foreground { color: var(--monkey-foreground); }
+      .border-foreground { border-color: var(--monkey-foreground); }
+      .ring-foreground { --tw-ring-color: var(--monkey-foreground); }
+      .bg-card { background-color: var(--monkey-card); }
+      .text-card { color: var(--monkey-card); }
+      .border-card { border-color: var(--monkey-card); }
+      .ring-card { --tw-ring-color: var(--monkey-card); }
+      .bg-card-foreground { background-color: var(--monkey-card-foreground); }
+      .text-card-foreground { color: var(--monkey-card-foreground); }
+      .border-card-foreground { border-color: var(--monkey-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--monkey-card-foreground); }
+      .bg-popover { background-color: var(--monkey-popover); }
+      .text-popover { color: var(--monkey-popover); }
+      .border-popover { border-color: var(--monkey-popover); }
+      .ring-popover { --tw-ring-color: var(--monkey-popover); }
+      .bg-popover-foreground { background-color: var(--monkey-popover-foreground); }
+      .text-popover-foreground { color: var(--monkey-popover-foreground); }
+      .border-popover-foreground { border-color: var(--monkey-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--monkey-popover-foreground); }
+      .bg-primary { background-color: var(--monkey-primary); }
+      .text-primary { color: var(--monkey-primary); }
+      .border-primary { border-color: var(--monkey-primary); }
+      .ring-primary { --tw-ring-color: var(--monkey-primary); }
+      .bg-primary-foreground { background-color: var(--monkey-primary-foreground); }
+      .text-primary-foreground { color: var(--monkey-primary-foreground); }
+      .border-primary-foreground { border-color: var(--monkey-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--monkey-primary-foreground); }
+      .bg-muted { background-color: var(--monkey-muted); }
+      .text-muted { color: var(--monkey-muted); }
+      .border-muted { border-color: var(--monkey-muted); }
+      .ring-muted { --tw-ring-color: var(--monkey-muted); }
+      .bg-muted-foreground { background-color: var(--monkey-muted-foreground); }
+      .text-muted-foreground { color: var(--monkey-muted-foreground); }
+      .border-muted-foreground { border-color: var(--monkey-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--monkey-muted-foreground); }
+      .bg-border { background-color: var(--monkey-border); }
+      .text-border { color: var(--monkey-border); }
+      .border-border { border-color: var(--monkey-border); }
+      .ring-border { --tw-ring-color: var(--monkey-border); }
+      .bg-input { background-color: var(--monkey-input); }
+      .text-input { color: var(--monkey-input); }
+      .border-input { border-color: var(--monkey-input); }
+      .ring-input { --tw-ring-color: var(--monkey-input); }
+      .bg-ring { background-color: var(--monkey-ring); }
+      .text-ring { color: var(--monkey-ring); }
+      .border-ring { border-color: var(--monkey-ring); }
+      .ring-ring { --tw-ring-color: var(--monkey-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+    <style>
+      /* —— 关键布局静态 CSS（不依赖 Tailwind 运行时） —— */
+      *, *::before, *::after { box-sizing: border-box; }
+      body { font-family: var(--monkey-font-sans); }
+      .page-shell { max-width: 1000px; margin: 0 auto; padding: 28px 20px 44px; display: flex; flex-direction: column; gap: 18px; font-family: var(--monkey-font-sans); }
+
+      /* header */
+      .site-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: 0.5px; color: var(--monkey-foreground); }
+      .header-sub { margin: 0; font-size: 13px; color: var(--monkey-muted-foreground); }
+
+      /* toolbar */
+      #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; background: var(--monkey-card); border: 1px solid var(--monkey-border); border-radius: var(--monkey-radius-lg); box-shadow: var(--monkey-shadow-1); }
+      .tool-group { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+      .tool-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--monkey-muted-foreground); }
+      .tool-divider { width: 1px; align-self: stretch; background: var(--monkey-border); }
+      .palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .swatch { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--monkey-border); padding: 0; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+      .swatch:hover { transform: scale(1.08); }
+      .swatch:active { transform: scale(0.96); }
+      .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--monkey-card), 0 0 0 4px var(--monkey-primary); transform: scale(1.12); }
+      #brush-size { width: 150px; accent-color: var(--monkey-primary); }
+      .size-badge { min-width: 36px; padding: 3px 8px; text-align: center; font-size: 13px; font-weight: 700; color: var(--monkey-foreground); background: var(--monkey-muted); border-radius: var(--monkey-radius-sm); }
+
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; font-size: 14px; font-weight: 600; font-family: inherit; border: 1px solid transparent; border-radius: var(--monkey-radius-md); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--monkey-primary); color: var(--monkey-primary-foreground); border-color: var(--monkey-primary); }
+      .btn-primary:hover { background: var(--monkey-primary-strong); border-color: var(--monkey-primary-strong); transform: translateY(-1px); box-shadow: var(--monkey-shadow-2); }
+      .btn-primary:active { transform: translateY(0); box-shadow: var(--monkey-shadow-1); }
+      .btn-secondary { background: transparent; color: var(--monkey-foreground); border-color: var(--monkey-border); }
+      .btn-secondary:hover { background: var(--monkey-muted); border-color: var(--monkey-muted-foreground); }
+      #btn-eraser[aria-pressed="true"] { background: var(--monkey-primary-soft); color: var(--monkey-primary-strong); border-color: var(--monkey-primary-strong); }
+
+      /* canvas stage */
+      #canvas-stage { padding: 12px; background: var(--monkey-card); border: 1px solid var(--monkey-border); border-radius: var(--monkey-radius-lg); box-shadow: var(--monkey-shadow-1); }
+      #drawing-canvas { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; background: var(--monkey-input); border: 1px solid var(--monkey-border); border-radius: var(--monkey-radius-md); touch-action: none; cursor: crosshair; }
+
+      /* footer tip */
+      .footer-tip { margin: 0; text-align: center; font-size: 13px; color: var(--monkey-muted-foreground); }
+
+      /* lucide 图标尺寸与描边 */
+      .icon-md { width: 18px; height: 18px; flex: none; }
+      svg.lucide { stroke-width: 1.75; }
+
+      .swatch:focus-visible, .btn:focus-visible, #brush-size:focus-visible { outline: 2px solid var(--monkey-ring); outline-offset: 2px; }
+
+      @media (max-width: 720px) {
+        .page-shell { padding: 16px 14px 32px; gap: 14px; }
+        .site-header { justify-content: center; text-align: center; }
+        .brand { flex-direction: column; gap: 8px; }
+        .tool-divider { display: none; }
+        #toolbar { padding: 12px 14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      }
+    </style>
+
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" role="img" aria-label="小猴子画布标志">
+            <circle cx="7.5" cy="15.5" r="5.5" fill="#8B5A2B" stroke="#5C3A1E" stroke-width="2"/>
+            <circle cx="36.5" cy="15.5" r="5.5" fill="#8B5A2B" stroke="#5C3A1E" stroke-width="2"/>
+            <circle cx="22" cy="24" r="15" fill="#8B5A2B" stroke="#5C3A1E" stroke-width="2"/>
+            <circle cx="7.5" cy="15.5" r="2.3" fill="#F7E3C3"/>
+            <circle cx="36.5" cy="15.5" r="2.3" fill="#F7E3C3"/>
+            <circle cx="17" cy="21" r="5.5" fill="#F7E3C3"/>
+            <circle cx="27" cy="21" r="5.5" fill="#F7E3C3"/>
+            <ellipse cx="22" cy="28" rx="9" ry="6.5" fill="#F7E3C3"/>
+            <circle cx="18.5" cy="21.5" r="1.7" fill="#2C3320"/>
+            <circle cx="25.5" cy="21.5" r="1.7" fill="#2C3320"/>
+            <circle cx="20.6" cy="26.6" r="1" fill="#2C3320"/>
+            <circle cx="23.4" cy="26.6" r="1" fill="#2C3320"/>
+            <path d="M18.6 29.4 Q22 32.4 25.4 29.4" stroke="#2C3320" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+          <h1>小猴子画布</h1>
+        </div>
+        <p class="header-sub">自由涂鸦，还能一键召唤猴子小伙伴</p>
+      </header>
+
+      <section id="toolbar" aria-label="绘画工具栏">
+        <div class="tool-group">
+          <span class="tool-label"><i data-lucide="palette" class="icon-md" aria-hidden="true"></i>颜料</span>
+          <div class="palette" id="palette" role="group" aria-label="选择颜料颜色">
+            <button type="button" class="swatch" data-color="#8B5A2B" style="background-color:#8B5A2B" aria-pressed="true" aria-label="猴子棕" title="猴子棕"></button>
+            <button type="button" class="swatch" data-color="#5C3A1E" style="background-color:#5C3A1E" aria-pressed="false" aria-label="深棕" title="深棕"></button>
+            <button type="button" class="swatch" data-color="#FFC93C" style="background-color:#FFC93C" aria-pressed="false" aria-label="香蕉黄" title="香蕉黄"></button>
+            <button type="button" class="swatch" data-color="#3E7C4F" style="background-color:#3E7C4F" aria-pressed="false" aria-label="丛林绿" title="丛林绿"></button>
+            <button type="button" class="swatch" data-color="#E25555" style="background-color:#E25555" aria-pressed="false" aria-label="红" title="红"></button>
+            <button type="button" class="swatch" data-color="#4D96FF" style="background-color:#4D96FF" aria-pressed="false" aria-label="蓝" title="蓝"></button>
+            <button type="button" class="swatch" data-color="#2C3320" style="background-color:#2C3320" aria-pressed="false" aria-label="墨色" title="墨色"></button>
+            <button type="button" class="swatch" data-color="#FFFFFF" style="background-color:#FFFFFF" aria-pressed="false" aria-label="白" title="白"></button>
+          </div>
+        </div>
+
+        <div class="tool-divider" aria-hidden="true"></div>
+
+        <div class="tool-group">
+          <span class="tool-label" id="brush-label"><i data-lucide="brush" class="icon-md" aria-hidden="true"></i>笔刷</span>
+          <input type="range" id="brush-size" min="1" max="40" step="1" value="6" aria-labelledby="brush-label">
+          <span class="size-badge" id="size-value" aria-live="polite">6</span>
+        </div>
+
+        <div class="tool-divider" aria-hidden="true"></div>
+
+        <div class="tool-group">
+          <button type="button" id="btn-eraser" class="btn btn-secondary" aria-pressed="false">
+            <i data-lucide="eraser" class="icon-md" aria-hidden="true"></i>橡皮擦
+          </button>
+          <button type="button" id="btn-monkey" class="btn btn-primary">
+            <i data-lucide="sparkles" class="icon-md" aria-hidden="true"></i>一键画猴子
+          </button>
+          <button type="button" id="btn-clear" class="btn btn-secondary">
+            <i data-lucide="trash-2" class="icon-md" aria-hidden="true"></i>清空
+          </button>
+          <button type="button" id="btn-save" class="btn btn-secondary">
+            <i data-lucide="download" class="icon-md" aria-hidden="true"></i>保存 PNG
+          </button>
+        </div>
+      </section>
+
+      <section id="canvas-stage" aria-label="画布区域">
+        <canvas id="drawing-canvas" width="960" height="600"></canvas>
+      </section>
+
+      <footer class="footer-tip">按住鼠标或手指即可涂鸦 · 橡皮擦可随时修正</footer>
+    </div>
+
+    <script>
+    (function () {
+      var canvas = document.getElementById('drawing-canvas');
+      var ctx = canvas.getContext('2d');
+      var paletteEl = document.getElementById('palette');
+      var swatches = paletteEl ? Array.prototype.slice.call(paletteEl.querySelectorAll('.swatch')) : [];
+      var sizeInput = document.getElementById('brush-size');
+      var sizeValue = document.getElementById('size-value');
+      var eraserBtn = document.getElementById('btn-eraser');
+      var monkeyBtn = document.getElementById('btn-monkey');
+      var clearBtn = document.getElementById('btn-clear');
+      var saveBtn = document.getElementById('btn-save');
+
+      var state = { color: '#8B5A2B', size: 6, eraser: false, drawing: false, lastX: 0, lastY: 0 };
+
+      function brushWidth() { return state.eraser ? state.size * 3 : state.size; }
+      function brushColor() { return state.eraser ? '#FFFFFF' : state.color; }
+
+      function applyBrush() {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = brushWidth();
+        ctx.strokeStyle = brushColor();
+        ctx.fillStyle = brushColor();
+      }
+
+      function toCanvasPoint(event) {
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = canvas.width / (rect.width || 1);
+        var scaleY = canvas.height / (rect.height || 1);
+        return { x: (event.clientX - rect.left) * scaleX, y: (event.clientY - rect.top) * scaleY };
+      }
+
+      function drawDot(x, y) {
+        applyBrush();
+        ctx.beginPath();
+        ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSegment(x1, y1, x2, y2) {
+        applyBrush();
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function stopDrawing() { state.drawing = false; }
+
+      canvas.addEventListener('pointerdown', function (event) {
+        event.preventDefault();
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(event.pointerId); } catch (error) { /* 忽略 */ }
+        }
+        state.drawing = true;
+        var p = toCanvasPoint(event);
+        state.lastX = p.x;
+        state.lastY = p.y;
+        drawDot(p.x, p.y);
+      });
+
+      canvas.addEventListener('pointermove', function (event) {
+        if (!state.drawing) { return; }
+        var p = toCanvasPoint(event);
+        drawSegment(state.lastX, state.lastY, p.x, p.y);
+        state.lastX = p.x;
+        state.lastY = p.y;
+      });
+
+      ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+        canvas.addEventListener(type, stopDrawing);
+      });
+
+      swatches.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.color = btn.getAttribute('data-color');
+          setEraser(false);
+          swatches.forEach(function (item) {
+            item.setAttribute('aria-pressed', item === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      if (sizeInput) {
+        sizeInput.addEventListener('input', function () {
+          state.size = parseInt(sizeInput.value, 10) || 1;
+          if (sizeValue) { sizeValue.textContent = String(state.size); }
+        });
+      }
+
+      function setEraser(on) {
+        state.eraser = on;
+        if (eraserBtn) { eraserBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      }
+
+      if (eraserBtn) {
+        eraserBtn.addEventListener('click', function () { setEraser(!state.eraser); });
+      }
+
+      if (monkeyBtn) {
+        monkeyBtn.addEventListener('click', function () {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawMonkey();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var link = document.createElement('a');
+          link.download = '我的小猴子画布.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+      }
+
+      function fillCircle(x, y, r, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function disc(x, y, r, fill, stroke, lineWidth) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function drawMonkey() {
+        var FUR = '#8B5A2B';
+        var DARK = '#5C3A1E';
+        var CREAM = '#F7E3C3';
+        var INK = '#2C3320';
+        var BANANA = '#FFC93C';
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 下巴下方的香蕉
+        ctx.beginPath();
+        ctx.moveTo(398, 428);
+        ctx.quadraticCurveTo(480, 530, 562, 428);
+        ctx.quadraticCurveTo(480, 468, 398, 428);
+        ctx.closePath();
+        ctx.fillStyle = BANANA;
+        ctx.fill();
+        ctx.strokeStyle = DARK;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        fillCircle(398, 428, 6, DARK);
+        fillCircle(562, 428, 6, DARK);
+        ctx.beginPath();
+        ctx.moveTo(436, 446);
+        ctx.quadraticCurveTo(480, 476, 524, 446);
+        ctx.strokeStyle = DARK;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 圆脸与双耳（带内耳）
+        disc(480, 240, 130, FUR, DARK, 6);
+        disc(336, 150, 48, FUR, DARK, 6);
+        disc(624, 150, 48, FUR, DARK, 6);
+        disc(336, 150, 24, CREAM, null, 0);
+        disc(624, 150, 24, CREAM, null, 0);
+
+        // 浅色桃心形脸部斑块：先粗描边再整体回填，消除内部相交线
+        function lobeLeft() { ctx.beginPath(); ctx.arc(434, 205, 50, 0, Math.PI * 2); }
+        function lobeRight() { ctx.beginPath(); ctx.arc(526, 205, 50, 0, Math.PI * 2); }
+        function muzzle() { ctx.beginPath(); ctx.ellipse(480, 275, 86, 64, 0, 0, Math.PI * 2); }
+        ctx.strokeStyle = DARK;
+        ctx.lineWidth = 12;
+        [lobeLeft, lobeRight, muzzle].forEach(function (build) { build(); ctx.stroke(); });
+        ctx.fillStyle = CREAM;
+        [lobeLeft, lobeRight, muzzle].forEach(function (build) { build(); ctx.fill(); });
+
+        // 圆眼睛与高光
+        fillCircle(436, 212, 14, INK);
+        fillCircle(524, 212, 14, INK);
+        fillCircle(441, 206, 5, '#FFFFFF');
+        fillCircle(529, 206, 5, '#FFFFFF');
+
+        // 鼻孔
+        fillCircle(464, 282, 5, INK);
+        fillCircle(496, 282, 5, INK);
+
+        // 微笑嘴巴
+        ctx.beginPath();
+        ctx.arc(480, 290, 44, Math.PI * 0.15, Math.PI * 0.85);
+        ctx.strokeStyle = DARK;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 初始呈现一只示例小猴子，画布即开即玩
+      drawMonkey();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+    </script>
+</main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
