@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 小猫画布</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #ffe9d6 0%, #ffd6e8 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px; gap: 14px;
+  }
+  h1 { color: #ff7e5f; font-size: 26px; text-shadow: 1px 1px 0 #fff; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: #fff; padding: 10px 16px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(255,126,95,.25);
+  }
+  .colors { display: flex; gap: 6px; }
+  .color {
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: transform .15s;
+  }
+  .color:hover { transform: scale(1.2); }
+  .color.active { border-color: #ff7e5f; }
+  button {
+    border: none; background: #ff7e5f; color: #fff;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 14px;
+  }
+  button:hover { background: #ff6a45; }
+  button.eraser-btn { background: #9aa5b1; }
+  button.eraser-btn.active { background: #5c6b7a; }
+  canvas {
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    cursor: crosshair; touch-action: none;
+    max-width: 95vw;
+  }
+  .tip { color: #a86f5c; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>🐱 小猫画布</h1>
+  <div class="toolbar">
+    <div class="colors" id="colors"></div>
+    <label style="font-size:13px;color:#a86f5c;">笔刷
+      <input type="range" id="size" min="1" max="40" value="6" style="vertical-align:middle;">
+    </label>
+    <button class="eraser-btn" id="eraser">🧽 橡皮擦</button>
+    <button id="cat">🐾 一键画猫</button>
+    <button id="clear">🗑 清空</button>
+  </div>
+  <canvas id="canvas" width="800" height="560"></canvas>
+  <p class="tip">用鼠标或手指画画，点「一键画猫」看看小猫自己跑出来～</p>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+
+// 固定画布尺寸（内部分辨率），样式自适应
+function fit() {
+  const w = Math.min(800, window.innerWidth * 0.92);
+  canvas.style.width = w + 'px';
+  canvas.style.height = (w * 560 / 800) + 'px';
+}
+fit();
+window.addEventListener('resize', fit);
+
+// 调色板
+const palette = ['#5b3a29', '#ff7e5f', '#ffb347', '#ffd93d', '#6BCB77', '#4D96FF', '#B983FF', '#FF6FB5', '#000000'];
+let color = palette[0];
+let size = 6;
+let erasing = false;
+
+const colorsEl = document.getElementById('colors');
+palette.forEach((c, i) => {
+  const d = document.createElement('div');
+  d.className = 'color' + (i === 0 ? ' active' : '');
+  d.style.background = c;
+  d.onclick = () => {
+    color = c; erasing = false;
+    eraserBtn.classList.remove('active');
+    document.querySelectorAll('.color').forEach(x => x.classList.remove('active'));
+    d.classList.add('active');
+  };
+  colorsEl.appendChild(d);
+});
+
+const sizeInput = document.getElementById('size');
+sizeInput.oninput = () => size = +sizeInput.value;
+
+const eraserBtn = document.getElementById('eraser');
+eraserBtn.onclick = () => {
+  erasing = !erasing;
+  eraserBtn.classList.toggle('active', erasing);
+};
+
+// 画笔：兼容鼠标与触摸
+let drawing = false;
+function pos(e) {
+  const r = canvas.getBoundingClientRect();
+  const p = e.touches ? e.touches[0] : e;
+  return [ (p.clientX - r.left) * canvas.width / r.width,
+           (p.clientY - r.top) * canvas.height / r.height ];
+}
+function start(e) {
+  drawing = true;
+  const [x, y] = pos(e);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + .1, y + .1);
+  ctx.lineWidth = erasing ? size * 3 : size;
+  ctx.strokeStyle = erasing ? '#ffffff' : color;
+  ctx.stroke();
+  if (e.touches) e.preventDefault();
+}
+function move(e) {
+  if (!drawing) return;
+  const [x, y] = pos(e);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  if (e.touches) e.preventDefault();
+}
+function end() { drawing = false; }
+
+canvas.addEventListener('mousedown', start);
+canvas.addEventListener('mousemove', move);
+window.addEventListener('mouseup', end);
+canvas.addEventListener('touchstart', start, { passive: false });
+canvas.addEventListener('touchmove', move, { passive: false });
+window.addEventListener('touchend', end);
+
+// 清空
+document.getElementById('clear').onclick = () => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+};
+
+// 一键画猫
+document.getElementById('cat').onclick = drawCat;
+function drawCat() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#5b3a29';
+  ctx.fillStyle = '#ffe9b8';
+
+  // 脸
+  ctx.beginPath();
+  ctx.ellipse(400, 300, 170, 140, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // 耳朵
+  [[285, 195, 250, 110, 320, 175], [515, 195, 550, 110, 480, 175]].forEach(pts => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0], pts[1]);
+    ctx.lineTo(pts[2], pts[3]);
+    ctx.lineTo(pts[4], pts[5]);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+
+  // 眼睛
+  ctx.fillStyle = '#5b3a29';
+  [[340, 280], [460, 280]].forEach(([x, y]) => {
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 鼻子
+  ctx.fillStyle = '#ff8fab';
+  ctx.beginPath();
+  ctx.moveTo(400, 330); ctx.lineTo(388, 315); ctx.lineTo(412, 315);
+  ctx.closePath(); ctx.fill();
+
+  // 嘴（w 形）
+  ctx.strokeStyle = '#5b3a29'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(400, 330);
+  ctx.quadraticCurveTo(385, 355, 365, 340);
+  ctx.moveTo(400, 330);
+  ctx.quadraticCurveTo(415, 355, 435, 340);
+  ctx.stroke();
+
+  // 胡须
+  ctx.lineWidth = 3;
+  [[330, 320, 260, 305], [330, 335, 258, 340], [470, 320, 540, 305], [470, 335, 542, 340]].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+}
+</script>
+</body>
+</html>
